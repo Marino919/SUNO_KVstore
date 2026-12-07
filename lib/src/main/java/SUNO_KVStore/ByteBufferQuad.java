@@ -1,4 +1,4 @@
-package _SUNO_KVStore;
+package SUNO_KVStore;
 
 public class ByteBufferQuad {
 	private ByteBufferPair clientBuffer;

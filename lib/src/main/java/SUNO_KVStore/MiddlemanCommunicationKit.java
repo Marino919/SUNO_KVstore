@@ -1,4 +1,4 @@
-package _SUNO_KVStore;
+package SUNO_KVStore;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
