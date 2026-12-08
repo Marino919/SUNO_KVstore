@@ -1,0 +1,97 @@
+package SUNO_KVStore;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.SocketChannel;
+import java.nio.charset.StandardCharsets;
+
+public class BridgingKit {
+
+	/**
+	 * Sends data from primary to secondary channel.
+	 * 
+	 */
+	private SocketChannel primaryChannel;
+	private SocketChannel secondaryChannel;
+	private ByteBufferPair bufferPair;
+	
+	public SocketChannel getPrimaryChannel() {
+		return primaryChannel;
+	}
+	public SocketChannel getSecondaryChannel() {
+		return secondaryChannel;
+	}
+	
+	public ByteBufferPair getBufferPair() {
+		return bufferPair;
+	}
+	
+	public BridgingKit(SocketChannel primaryChannel, SocketChannel secondaryChannel) {
+		this.primaryChannel = primaryChannel;
+		this.secondaryChannel = secondaryChannel;
+		this.bufferPair = new ByteBufferPair();
+	}
+	
+	protected String load() throws IOException{
+		String loadedString = null;
+		int zeroCount = 0;
+		ByteBuffer incomingBuf = bufferPair.getIncomingBuffer();
+		while(incomingBuf.hasRemaining() && zeroCount < 3) {
+			int bytesRead = primaryChannel.read(incomingBuf);
+			System.out.println("Bytes Read: " + bytesRead);
+			if (bytesRead == -1) {
+				System.out.println("client disconnected");
+				break;
+			}
+			if (bytesRead == 0)zeroCount++;
+		}
+		
+		byte[] buf = incomingBuf.array();
+		int endPos = -1;
+		for(int i =0; i < incomingBuf.position(); i++) {
+			if (buf[i] == '\n') {
+				endPos = i+1;
+				break;
+			}
+		}
+		
+		if (endPos == -1) {
+			if (incomingBuf.position() == incomingBuf.capacity()) {
+				secondaryChannel.close();
+				primaryChannel.close();
+			}
+			return null;
+		}
+		
+		loadedString = new String(buf, 0, endPos);
+		
+		incomingBuf.flip();
+		incomingBuf.position(endPos);
+		incomingBuf.compact();
+		return loadedString;
+	}
+	
+	protected void send(String string) throws IOException {
+		if (string == null) return;
+		String outString = string;
+		ByteBuffer outgoingBuf = bufferPair.getOutgoingBuffer();
+		
+		outgoingBuf.clear();
+		outgoingBuf.put(outString.getBytes(StandardCharsets.UTF_8));
+		outgoingBuf.flip();
+		int counter = 0;
+		while(outgoingBuf.hasRemaining() && counter < 3 ) {
+			int bytesWritten = secondaryChannel.write(outgoingBuf);
+			if (bytesWritten == 0) {
+				counter++;
+			}
+		}
+		outgoingBuf.clear();
+	}
+	
+	public void bridge() throws IOException {
+		String message = load();
+		send(message);
+	}
+	
+}
