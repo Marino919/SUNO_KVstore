@@ -1,5 +1,6 @@
 package SUNO_KVStore;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
@@ -40,8 +41,7 @@ public class BridgingKit {
 			int bytesRead = primaryChannel.read(incomingBuf);
 			System.out.println("Bytes Read: " + bytesRead);
 			if (bytesRead == -1) {
-				System.out.println("client disconnected");
-				break;
+				throw new EOFException("Primary disconnected");
 			}
 			if (bytesRead == 0)zeroCount++;
 		}
@@ -71,7 +71,7 @@ public class BridgingKit {
 		return loadedString;
 	}
 	
-	protected void send(String string) throws IOException {
+	protected void send(String string) throws IOException  {
 		if (string == null) return;
 		String outString = string;
 		ByteBuffer outgoingBuf = bufferPair.getOutgoingBuffer();

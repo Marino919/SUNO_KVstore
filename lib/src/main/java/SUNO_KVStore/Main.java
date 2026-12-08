@@ -9,6 +9,7 @@ import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 import java.util.Set;
 
 public class Main {
@@ -45,23 +46,31 @@ public class Main {
 		System.out.println("SUNO layer running");
 		
 		while(true) {
+			
 			try {
-				
 				selector.select();
+			} catch(IOException e) {
+				throw new Error("selector not working");
+			}
+			
 
-				Set<SelectionKey> activeClientKeys = selector.selectedKeys();
-				System.out.println(activeClientKeys.size() + " keys active");
+			Set<SelectionKey> activeClientKeysSet = selector.selectedKeys();
+			System.out.println(activeClientKeysSet.size() + " keys active");
+			Iterator<SelectionKey> activeKeysIt = activeClientKeysSet.iterator();
+			while (activeKeysIt.hasNext()) {
 				
-				for (SelectionKey currentKey : activeClientKeys) {
-					
-					if (currentKey == listenerKey && listenerKey.isAcceptable()) {
-						
-						SocketChannel clientChannel = listenerChannel.accept();
+				SelectionKey currentKey = activeKeysIt.next();
+				activeKeysIt.remove();
+				if (currentKey == listenerKey && listenerKey.isAcceptable()) {
+					SocketChannel clientChannel = null;
+					SocketChannel engineServerChannel = null;
+					try {
+						clientChannel = listenerChannel.accept();
 						if (clientChannel == null) continue;
 						clientChannel.configureBlocking(false);
 						SelectionKey clientKey = clientChannel.register(selector, SelectionKey.OP_READ);
 						
-						SocketChannel engineServerChannel = SocketChannel.open(); 
+						engineServerChannel = SocketChannel.open(); 
 						engineServerChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
 						engineServerChannel.connect(new InetSocketAddress("localhost", 3999));
 						engineServerChannel.configureBlocking(false);
@@ -74,20 +83,32 @@ public class Main {
 		 				
 		 			
 		 				System.out.println("New client connected");
-					}
-					if (currentKey.isReadable()) { 
-						
-						BridgingKit bKit = (BridgingKit)currentKey.attachment();
-						
-						bKit.bridge();
-						
+		 				
+					} catch (IOException e) {
+						System.err.println("Client add failed: " + e);
+						try { if (clientChannel != null) clientChannel.close(); } catch (IOException eIgnore) {}
+		                try { if (engineServerChannel != null) engineServerChannel.close(); } catch (IOException eIgnore) {}
 					}
 				}
 					
+				if (currentKey.isReadable()) { 
+					BridgingKit bKit = (BridgingKit)currentKey.attachment();
+					try {
+						bKit.bridge();
+						
+					} catch (IOException e) {
+						System.out.println("Channel corrupt: " + e);
+						try { if (bKit.getPrimaryChannel() != null) bKit.getPrimaryChannel().close();} catch (Exception eIgnore) {}
+						try { if (bKit.getSecondaryChannel() != null) bKit.getSecondaryChannel().close();} catch (Exception eIgnore) {}
+					}
+					
+					
+					
+				}
 				
-			} catch (Exception e) {
-				e.printStackTrace();
 			}
+				
+		
 			
 		}
 		
