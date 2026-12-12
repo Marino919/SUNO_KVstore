@@ -73,11 +73,9 @@ public class BridgingKit {
 	
 	protected void send(String string) throws IOException  {
 		if (string == null) return;
-		String outString = string;
 		ByteBuffer outgoingBuf = bufferPair.getOutgoingBuffer();
-		
 		outgoingBuf.clear();
-		outgoingBuf.put(outString.getBytes(StandardCharsets.UTF_8));
+		outgoingBuf.put(string.getBytes(StandardCharsets.UTF_8));
 		outgoingBuf.flip();
 		int counter = 0;
 		while(outgoingBuf.hasRemaining() && counter < 3 ) {
