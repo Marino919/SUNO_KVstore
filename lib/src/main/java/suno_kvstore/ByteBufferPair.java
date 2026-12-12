@@ -1,4 +1,4 @@
-package SUNO_KVStore;
+package suno_kvstore;
 
 import java.nio.ByteBuffer;
 

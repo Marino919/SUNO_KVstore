@@ -1,4 +1,4 @@
-package SUNO_KVStore;
+package suno_kvstore;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -31,6 +31,20 @@ public class BridgingKit {
 		this.primaryChannel = primaryChannel;
 		this.secondaryChannel = secondaryChannel;
 		this.bufferPair = new ByteBufferPair();
+	}
+
+	static String modifyString(String string) {
+		if (string.startsWith("OPEN ")) {
+			try {
+				if ( string.substring(5).length()  >  "".length() ) {
+					return string.substring(0, 5) + "User_files/" + string.substring(5);
+				}
+				return string;
+			} catch (IndexOutOfBoundsException e) {
+				return string;
+			}
+		}
+		return string;
 	}
 	
 	protected String load() throws IOException{
@@ -73,9 +87,11 @@ public class BridgingKit {
 	
 	protected void send(String string) throws IOException  {
 		if (string == null) return;
+		String modifiedString = modifyString(string);
+
 		ByteBuffer outgoingBuf = bufferPair.getOutgoingBuffer();
 		outgoingBuf.clear();
-		outgoingBuf.put(string.getBytes(StandardCharsets.UTF_8));
+		outgoingBuf.put(modifiedString.getBytes(StandardCharsets.UTF_8));
 		outgoingBuf.flip();
 		int counter = 0;
 		while(outgoingBuf.hasRemaining() && counter < 3 ) {
