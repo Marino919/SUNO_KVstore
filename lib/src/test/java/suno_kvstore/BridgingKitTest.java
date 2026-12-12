@@ -25,5 +25,11 @@ class BridgingKitTest {
         assertEquals("PUT a b", result);
         result = BridgingKit.modifyString("DELETE a");
         assertEquals("DELETE a", result);
+        result = BridgingKit.modifyString("OPEN blablaserver_files/usr_pswrd");
+        assertEquals("OPEN ", result);
+        result = BridgingKit.modifyString("OPEN server_files/usr_pswrd/marino");
+        assertEquals("OPEN ", result);
+        result = BridgingKit.modifyString("OPEN ABCDserver_files/usr_current_loginabcdEFGH");
+        assertEquals("OPEN ", result);
     }
 }

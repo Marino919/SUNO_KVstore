@@ -36,6 +36,8 @@ public class BridgingKit {
 	static String modifyString(String string) {
 		if (string.startsWith("OPEN ")) {
 			try {
+				if (string.contains(UserDataFile.USER_PASSWORD_FILE.pathString())
+					|| string.contains(UserDataFile.USER_LOGGED_IN_FILE.pathString())) return string.substring(0, 5);
 				if ( string.substring(5).length()  >  "".length() ) {
 					return string.substring(0, 5) + "User_files/" + string.substring(5);
 				}
