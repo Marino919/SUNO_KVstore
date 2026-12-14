@@ -1,16 +1,16 @@
 package suno_kvstore;
 
-import java.net.ServerSocket;
-import java.nio.file.Path;
+import java.io.IOException;
+import java.nio.channels.SocketChannel;
 
-public class UserDataKit {
-    private ServerSocket serverChannel = null;
+public class UserDataKit extends CommunicationKit{
+    private SocketChannel serverChannel = null;
     private UserDataFile fileType = null;
 
-    public ServerSocket getServerChannel() {
+    public SocketChannel getServerChannel() {
         return serverChannel;
     }
-    public void setServerChannel(ServerSocket serverChannel) {
+    public void setServerChannel(SocketChannel serverChannel) {
         this.serverChannel = serverChannel;
     }
     public UserDataFile getFileType() {
@@ -20,8 +20,22 @@ public class UserDataKit {
         this.fileType = fileString;
     }
 
-    public UserDataKit(ServerSocket serverChannel, UserDataFile userFileType) {
+    public UserDataKit(SocketChannel serverChannel, UserDataFile userFileType) {
         this.serverChannel = serverChannel;
         this.fileType = userFileType;
+        this.bufferPair = new ByteBufferPair();
+    }
+
+
+    public String load() throws IOException {
+        return load(serverChannel);
+    }
+
+    public void send(String string) throws IOException {
+        send(string, serverChannel);
+    }
+
+    public String modifyString(String string) {
+        return string;
     }
 }

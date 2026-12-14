@@ -68,7 +68,6 @@ public abstract class CommunicationKit {
         outgoingBuf.clear();
     }
 
-    protected String modifyString(String string) {
-        return string;
-    }
+
+    abstract String modifyString(String string);
 }
