@@ -42,12 +42,15 @@ public class Main {
 			e.printStackTrace();
 			throw new Error("Unable to get listener channel");
 		}
+
 		try {
+			System.out.print("Getting server channel... ");
 			userPasswordChannel = SocketChannel.open();
 			userPasswordChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
-			userPasswordChannel.socket().bind(new InetSocketAddress("localhost", 3999));
+			userPasswordChannel.connect(new InetSocketAddress("localhost", 3999));
 			userPasswordChannel.configureBlocking(false);
 			userPasswordKey = userPasswordChannel.register(selector, SelectionKey.OP_READ);
+			System.out.print("DONE\n");
 		} catch(IOException e) {
 			e.printStackTrace();
 			throw new Error("Unable to connect to user-password database");
