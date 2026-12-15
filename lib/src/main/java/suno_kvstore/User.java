@@ -1,7 +1,7 @@
 package suno_kvstore;
 
 public class User {
-    private final String username;
+    private String username;
     private boolean isLoggedIn;
 
     public String getUsername() {
@@ -10,6 +10,7 @@ public class User {
     public boolean isLoggedIn() {
         return isLoggedIn;
     }
+    public void setUsername(String username) {this.username = username; }
     public void logIn() {
         isLoggedIn = true;
     }

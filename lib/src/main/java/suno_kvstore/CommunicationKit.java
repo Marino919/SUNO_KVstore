@@ -19,13 +19,13 @@ public abstract class CommunicationKit {
         ByteBuffer incomingBuf = bufferPair.getIncomingBuffer();
         while(incomingBuf.hasRemaining() && zeroCount < 3) {
             int bytesRead = sc.read(incomingBuf);
-            System.out.print("Bytes Read: " + bytesRead + ", ");
+            //System.out.print("Bytes Read: " + bytesRead + ", ");
             if (bytesRead == -1) {
                 throw new EOFException("Primary disconnected");
             }
             if (bytesRead == 0) zeroCount++;
         }
-        System.out.println();
+        //System.out.println();
         byte[] buf = incomingBuf.array();
         int endPos = -1;
         for(int i =0; i < incomingBuf.position(); i++) {

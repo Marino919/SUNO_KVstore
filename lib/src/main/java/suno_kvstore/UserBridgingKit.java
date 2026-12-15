@@ -20,8 +20,9 @@ public class UserBridgingKit extends BridgingKit{
     public void bridge() throws IOException {
         String message = load();
         if (user.isLoggedIn()) {
-            send(message);
-            System.out.println("Sending to SERVER: " + message);
+            String newMessage = addUsername(message, user.getUsername());
+            //System.out.println("Sending to SERVER: " + newMessage);
+            send(newMessage);
 
         } else if (message.startsWith("REGISTER") && !user.isLoggedIn()) {
 
@@ -35,11 +36,15 @@ public class UserBridgingKit extends BridgingKit{
                 System.out.println("INVALID REQUEST\n");
                 return;
             }
-            System.out.println("Registering user: " + username);
+            System.out.print("Registering user: " + username + "... ");
             String password = userPasswordKit.getPasswordFor(username);
             if (password == null && newPassword.length() >= 8) {
                 boolean successfulRegister = userPasswordKit.setPassword(username, newPassword);
-                if (!successfulRegister) throw new IOException("REGISTER FAILED for user " + username);
+                if (!successfulRegister) {
+                    System.out.print("FAILED!\n");
+                    throw new IOException("REGISTER FAILED for user " + username);
+                }
+                System.out.print("DONE\n");
             }
 
         }else if (message.startsWith("LOGIN") && !user.isLoggedIn()) {
@@ -54,15 +59,18 @@ public class UserBridgingKit extends BridgingKit{
                 System.out.println("INVALID request: " + message + " \n");
                 return;
             }
-            System.out.println("Logging in user: " + username + " with password " + requestedPassword);
+            System.out.print("Logging in user: " + username + " with password " + requestedPassword + "... ");
             String password = userPasswordKit.getPasswordFor(username);
             if (password == null) {
+                System.out.print("FAILED!\n");
                 throw new IOException("This account is not registered");
             }
 
             if (password.equals(requestedPassword)) {
-                System.out.println("The passwords are the same!");
+                //System.out.println("The passwords are the same!");
+                user.setUsername(username);
                 user.logIn();
+                System.out.print("DONE\n");
             }
         }
     }

@@ -38,7 +38,7 @@ public class UserPasswordKit extends CommunicationKit{
 
     private String sendCommand(String string, String expected_response) throws IOException{
         send(string, serverChannel);
-        System.out.println("Sending command " + string);
+        //System.out.println("Sending command " + string);
         while (true) {
             try {
                 selector.select(5000);
@@ -53,7 +53,7 @@ public class UserPasswordKit extends CommunicationKit{
                 if (currentKey == key && currentKey.isReadable()) {
                     String response = load(serverChannel);
                     if (response == null) continue;
-                    System.out.println("The response is: " + response);
+                    //System.out.println("The response is: " + response);
                     if (response.startsWith(expected_response)){
                         return response;
                     } else {

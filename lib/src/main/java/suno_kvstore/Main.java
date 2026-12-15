@@ -71,7 +71,7 @@ public class Main {
 			
 
 			Set<SelectionKey> activeClientKeysSet = selector.selectedKeys();
-			System.out.println(activeClientKeysSet.size() + " keys active");
+			//System.out.println(activeClientKeysSet.size() + " keys active");
 			Iterator<SelectionKey> activeKeysIt = activeClientKeysSet.iterator();
 			while (activeKeysIt.hasNext()) {
 

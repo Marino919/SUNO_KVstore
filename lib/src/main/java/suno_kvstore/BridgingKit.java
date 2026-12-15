@@ -25,9 +25,18 @@ public class BridgingKit extends CommunicationKit{
 		this.bufferPair = new ByteBufferPair();
 	}
 
+	public String addUsername(String string, String username) {
+		if (string == null || username == null) return null;
+		else if (string.startsWith("OPEN ")) {
+			//System.out.println("The string will be fine");
+			return string.substring(0, 5) + username + "_" + string.substring(5);
+		}
+		return string;
+
+	}
 
 	public String modifyString(String string) {
-		if (string.startsWith("OPEN ")) {
+		if (string.startsWith("OPEN ") && !string.contains("User_files/")) {
 			try {
 				if (string.contains(UserDataFile.USER_PASSWORD_FILE.pathString())
 					|| string.contains(UserDataFile.USER_LOGGED_IN_FILE.pathString())) return string.substring(0, 5);
@@ -54,5 +63,5 @@ public class BridgingKit extends CommunicationKit{
 		String message = load();
 		send(message);
 	}
-	
+
 }
