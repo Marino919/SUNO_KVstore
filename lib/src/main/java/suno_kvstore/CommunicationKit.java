@@ -18,7 +18,7 @@ public abstract class CommunicationKit {
         int zeroCount = 0;
         ByteBuffer incomingBuf = bufferPair.getIncomingBuffer();
         while(incomingBuf.hasRemaining() ) {
-            if (zeroCount > 500) throw new IOException("FAILED: load because of infinite zero bytes read, caused by layer not sending newline to the engine, and then expecting a reply, but the reply will not come untill the newline is sent");
+            if (zeroCount > 500) return null;
             int bytesRead = sc.read(incomingBuf);
             System.out.println("Bytes Read: " + bytesRead);
             if (bytesRead == -1) {
