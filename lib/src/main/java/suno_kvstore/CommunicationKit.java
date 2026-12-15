@@ -17,7 +17,8 @@ public abstract class CommunicationKit {
         String loadedString = null;
         int zeroCount = 0;
         ByteBuffer incomingBuf = bufferPair.getIncomingBuffer();
-        while(incomingBuf.hasRemaining() && zeroCount < 3) {
+        while(incomingBuf.hasRemaining() ) {
+            if (zeroCount > 500) throw new IOException("FAILED: load because of infinite zero bytes read, caused by layer not sending newline to the engine, and then expecting a reply, but the reply will not come untill the newline is sent");
             int bytesRead = sc.read(incomingBuf);
             System.out.println("Bytes Read: " + bytesRead);
             if (bytesRead == -1) {
@@ -53,7 +54,6 @@ public abstract class CommunicationKit {
     protected void send(String string, SocketChannel sc) throws IOException {
         if (string == null) return;
         String modifiedString = modifyString(string);
-
         ByteBuffer outgoingBuf = bufferPair.getOutgoingBuffer();
         outgoingBuf.clear();
         outgoingBuf.put(modifiedString.getBytes(StandardCharsets.UTF_8));
