@@ -7,13 +7,20 @@ public class UserBridgingKit extends BridgingKit{
     private final User user;
     private final UserPasswordKit userPasswordKit;
 
-    public User getUser() {
-        return user;
-    }
     public UserBridgingKit(SocketChannel primaryChannel, SocketChannel secondaryChannel, SocketChannel userPasswordChannel) throws IOException{
         super(primaryChannel, secondaryChannel);
         this.user = new User();
         this.userPasswordKit = new UserPasswordKit(userPasswordChannel);
+    }
+
+    public String addUsername(String string, String username) {
+        if (string == null || username == null) return null;
+        else if (string.startsWith("OPEN ")) {
+            //System.out.println("The string will be fine");
+            return string.substring(0, 5) + username + "_" + string.substring(5);
+        }
+        return string;
+
     }
 
     @Override
