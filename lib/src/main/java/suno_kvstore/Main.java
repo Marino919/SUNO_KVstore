@@ -12,12 +12,13 @@ import java.util.Set;
 
 public class Main {
 	public static void main(String[] args) {
+		Selector selector;
+
 		ServerSocketChannel listenerChannel = null;
 		SocketChannel userPasswordChannel = null;
-		SocketChannel userLoggedInChannel = null;
-		Selector selector;
+
 		SelectionKey listenerKey;
-		SelectionKey userPasswordKey;
+		SelectionKey userDataKey;
 		
 		try {
 			System.out.print("Getting selector...");
@@ -49,7 +50,9 @@ public class Main {
 			userPasswordChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
 			userPasswordChannel.connect(new InetSocketAddress("localhost", 3999));
 			userPasswordChannel.configureBlocking(false);
-			userPasswordKey = userPasswordChannel.register(selector, SelectionKey.OP_READ);
+
+			UserPasswordKit upkit = new UserPasswordKit(userPasswordChannel);
+			upkit.open();
 			System.out.print("DONE\n");
 		} catch(IOException e) {
 			e.printStackTrace();
@@ -89,7 +92,9 @@ public class Main {
 						engineServerChannel.configureBlocking(false);
 						SelectionKey serverKey = engineServerChannel.register(selector, SelectionKey.OP_READ);
 
-						BridgingKit clientKit = new BridgingKit(clientChannel, engineServerChannel);
+						//client uses UserBridgingKit
+						UserBridgingKit clientKit = new UserBridgingKit(clientChannel, engineServerChannel, userPasswordChannel);
+						//server uses BridgingKit
 						BridgingKit serverKit = new BridgingKit(engineServerChannel, clientChannel);
 						clientKey.attach(clientKit);
 						serverKey.attach(serverKit);
@@ -112,19 +117,32 @@ public class Main {
 				}
 
 				if (currentKey.isReadable()) {
-					BridgingKit bKit = (BridgingKit) currentKey.attachment();
+					Object attachment = currentKey.attachment();
+					UserBridgingKit ubkit = null;
+					BridgingKit bkit = null;
+					if (attachment instanceof UserBridgingKit) {
+						ubkit = (UserBridgingKit) attachment;
+					} else {
+						bkit = (BridgingKit) attachment;
+					}
 					try {
-						bKit.bridge();
+						if (ubkit == null) {
+							bkit.bridge();
+						} else {
+							ubkit.bridge();
+						}
 
 					} catch (IOException e) {
 						System.out.println("Channel corrupt: " + e);
 						try {
-							if (bKit.getPrimaryChannel() != null) bKit.getPrimaryChannel().close();
+							if (bkit!=null && bkit.getPrimaryChannel() != null) bkit.getPrimaryChannel().close();
+							if (ubkit!=null && ubkit.getPrimaryChannel() != null) ubkit.getPrimaryChannel().close();
 						} catch (Exception eIgnore) {
 							System.err.println("IGNORABLE: Primary channel close failure");
 						}
 						try {
-							if (bKit.getSecondaryChannel() != null) bKit.getSecondaryChannel().close();
+							if (bkit!=null && bkit.getSecondaryChannel() != null) bkit.getSecondaryChannel().close();
+							if (ubkit!=null && ubkit.getSecondaryChannel() != null) ubkit.getSecondaryChannel().close();
 						} catch (Exception eIgnore) {
 							System.err.println("IGNORABLE: Secondary channel close failure");
 						}

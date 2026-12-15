@@ -10,7 +10,7 @@ public class UserBridgingKit extends BridgingKit{
     public User getUser() {
         return user;
     }
-    public UserBridgingKit(SocketChannel primaryChannel, SocketChannel secondaryChannel, SocketChannel userPasswordChannel) {
+    public UserBridgingKit(SocketChannel primaryChannel, SocketChannel secondaryChannel, SocketChannel userPasswordChannel) throws IOException{
         super(primaryChannel, secondaryChannel);
         this.user = new User();
         this.userPasswordKit = new UserPasswordKit(userPasswordChannel);
@@ -20,8 +20,8 @@ public class UserBridgingKit extends BridgingKit{
     public void bridge() throws IOException {
         String message = load();
         if (user.isLoggedIn()) {
-            String newString = modifyString(message);
-            send(newString);
+            send(message);
+            System.out.println("Sending to SERVER: " + message);
 
         } else if (message.startsWith("REGISTER") && !user.isLoggedIn()) {
 
@@ -30,11 +30,12 @@ public class UserBridgingKit extends BridgingKit{
             String newPassword;
             try {
                 username = words[1];
-                newPassword = words[2];
+                newPassword = words[2].trim();
             } catch (IndexOutOfBoundsException e) {
-                System.err.println("INVALID request");
+                System.out.println("INVALID REQUEST\n");
                 return;
             }
+            System.out.println("Registering user: " + username);
             String password = userPasswordKit.getPasswordFor(username);
             if (password == null && newPassword.length() >= 8) {
                 boolean successfulRegister = userPasswordKit.setPassword(username, newPassword);
@@ -44,10 +45,23 @@ public class UserBridgingKit extends BridgingKit{
         }else if (message.startsWith("LOGIN") && !user.isLoggedIn()) {
 
             String[] words = message.split(" ");
-            String username = words[1];
-            String requestedPassword = words[2];
+            String username;
+            String requestedPassword;
+            try {
+                username = words[1];
+                requestedPassword = words[2].trim();
+            } catch (IndexOutOfBoundsException e) {
+                System.out.println("INVALID request: " + message + " \n");
+                return;
+            }
+            System.out.println("Logging in user: " + username + " with password " + requestedPassword);
             String password = userPasswordKit.getPasswordFor(username);
+            if (password == null) {
+                throw new IOException("This account is not registered");
+            }
+
             if (password.equals(requestedPassword)) {
+                System.out.println("The passwords are the same!");
                 user.logIn();
             }
         }
