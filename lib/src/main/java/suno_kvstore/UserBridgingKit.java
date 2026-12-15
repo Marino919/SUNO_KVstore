@@ -24,15 +24,25 @@ public class UserBridgingKit extends BridgingKit{
             send(newString);
 
         } else if (message.startsWith("REGISTER") && !user.isLoggedIn()) {
+
             String[] words = message.split(" ");
-            String username = words[1];
-            String newPassword = words[2];
+            String username;
+            String newPassword;
+            try {
+                username = words[1];
+                newPassword = words[2];
+            } catch (IndexOutOfBoundsException e) {
+                System.err.println("INVALID request");
+                return;
+            }
             String password = userPasswordKit.getPasswordFor(username);
             if (password == null && newPassword.length() >= 8) {
                 boolean successfulRegister = userPasswordKit.setPassword(username, newPassword);
                 if (!successfulRegister) throw new IOException("REGISTER FAILED for user " + username);
             }
+
         }else if (message.startsWith("LOGIN") && !user.isLoggedIn()) {
+
             String[] words = message.split(" ");
             String username = words[1];
             String requestedPassword = words[2];
