@@ -17,7 +17,7 @@ public abstract class CommunicationKit {
         String loadedString = null;
         int zeroCount = 0;
         ByteBuffer incomingBuf = bufferPair.getIncomingBuffer();
-        while(incomingBuf.hasRemaining() && zeroCount < 500) {
+        while(incomingBuf.hasRemaining() && zeroCount < 3) {
             int bytesRead = sc.read(incomingBuf);
             System.out.println("Bytes Read: " + bytesRead);
             if (bytesRead == -1) {
