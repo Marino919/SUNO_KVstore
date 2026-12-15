@@ -20,7 +20,8 @@ public class UserBridgingKit extends BridgingKit{
     public void bridge() throws IOException {
         String message = load();
         if (user.isLoggedIn()) {
-            send(message);
+            String newString = modifyString(message);
+            send(newString);
 
         } else if (message.startsWith("REGISTER") && !user.isLoggedIn()) {
             String[] words = message.split(" ");
