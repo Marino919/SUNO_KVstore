@@ -3,11 +3,11 @@ package suno_kvstore;
 import java.io.IOException;
 import java.nio.channels.SocketChannel;
 
-public class UserBridgingKit extends BridgingKit{
+public class UserOrientedBridgingKit extends BridgingKit{
     private final User user;
     private final UserPasswordKit userPasswordKit;
 
-    public UserBridgingKit(SocketChannel primaryChannel, SocketChannel secondaryChannel, SocketChannel userPasswordChannel) throws IOException{
+    public UserOrientedBridgingKit(SocketChannel primaryChannel, SocketChannel secondaryChannel, SocketChannel userPasswordChannel) throws IOException{
         super(primaryChannel, secondaryChannel);
         this.user = new User();
         this.userPasswordKit = new UserPasswordKit(userPasswordChannel);

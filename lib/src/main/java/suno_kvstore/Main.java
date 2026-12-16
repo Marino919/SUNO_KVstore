@@ -93,7 +93,7 @@ public class Main {
 						SelectionKey serverKey = engineServerChannel.register(selector, SelectionKey.OP_READ);
 
 						//client uses UserBridgingKit
-						UserBridgingKit clientKit = new UserBridgingKit(clientChannel, engineServerChannel, userPasswordChannel);
+						UserOrientedBridgingKit clientKit = new UserOrientedBridgingKit(clientChannel, engineServerChannel, userPasswordChannel);
 						//server uses BridgingKit
 						BridgingKit serverKit = new BridgingKit(engineServerChannel, clientChannel);
 						clientKey.attach(clientKit);
@@ -118,10 +118,10 @@ public class Main {
 
 				if (currentKey.isReadable()) {
 					Object attachment = currentKey.attachment();
-					UserBridgingKit ubkit = null;
+					UserOrientedBridgingKit ubkit = null;
 					BridgingKit bkit = null;
-					if (attachment instanceof UserBridgingKit) {
-						ubkit = (UserBridgingKit) attachment;
+					if (attachment instanceof UserOrientedBridgingKit) {
+						ubkit = (UserOrientedBridgingKit) attachment;
 					} else {
 						bkit = (BridgingKit) attachment;
 					}
