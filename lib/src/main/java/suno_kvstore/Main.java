@@ -16,9 +16,11 @@ public class Main {
 
 		ServerSocketChannel listenerChannel = null;
 		SocketChannel userPasswordChannel = null;
+		SocketChannel userLoggedInChannel = null;
 
 		SelectionKey listenerKey;
 		SelectionKey userDataKey;
+		SelectionKey userLoggedInKey;
 		
 		try {
 			System.out.print("Getting selector...");
@@ -53,6 +55,21 @@ public class Main {
 
 			UserPasswordKit upkit = new UserPasswordKit(userPasswordChannel);
 			upkit.open();
+			System.out.print("DONE\n");
+		} catch(IOException e) {
+			e.printStackTrace();
+			throw new Error("Unable to connect to user-password database");
+		}
+
+		try {
+			System.out.print("Getting server channel... ");
+			userLoggedInChannel = SocketChannel.open();
+			userLoggedInChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
+			userLoggedInChannel.connect(new InetSocketAddress("localhost", 3999));
+			userLoggedInChannel.configureBlocking(false);
+
+			UserLoginKit ulkit = new UserLoginKit(userLoggedInChannel);
+			ulkit.open();
 			System.out.print("DONE\n");
 		} catch(IOException e) {
 			e.printStackTrace();
@@ -93,7 +110,7 @@ public class Main {
 						SelectionKey serverKey = engineServerChannel.register(selector, SelectionKey.OP_READ);
 
 						//client uses UserBridgingKit
-						UserOrientedBridgingKit clientKit = new UserOrientedBridgingKit(clientChannel, engineServerChannel, userPasswordChannel);
+						UserOrientedBridgingKit clientKit = new UserOrientedBridgingKit(clientChannel, engineServerChannel, userPasswordChannel, userLoggedInChannel);
 						//server uses BridgingKit
 						BridgingKit serverKit = new BridgingKit(engineServerChannel, clientChannel);
 						clientKey.attach(clientKit);

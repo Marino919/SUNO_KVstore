@@ -6,11 +6,13 @@ import java.nio.channels.SocketChannel;
 public class UserOrientedBridgingKit extends BridgingKit{
     private final User user;
     private final UserPasswordKit userPasswordKit;
+    private final UserLoginKit userLoginKit;
 
-    public UserOrientedBridgingKit(SocketChannel primaryChannel, SocketChannel secondaryChannel, SocketChannel userPasswordChannel) throws IOException{
+    public UserOrientedBridgingKit(SocketChannel primaryChannel, SocketChannel secondaryChannel, SocketChannel userPasswordChannel, SocketChannel userLoggedInChannel) throws IOException{
         super(primaryChannel, secondaryChannel);
         this.user = new User();
         this.userPasswordKit = new UserPasswordKit(userPasswordChannel);
+        this.userLoginKit = new UserLoginKit(userLoggedInChannel);
     }
 
     public String addUsername(String string, String username) {
@@ -40,7 +42,7 @@ public class UserOrientedBridgingKit extends BridgingKit{
                 username = words[1];
                 newPassword = words[2].trim();
             } catch (IndexOutOfBoundsException e) {
-                System.out.println("INVALID REQUEST\n");
+                send("Invalid request!\n", getPrimaryChannel());
                 return;
             }
             System.out.print("Registering user: " + username + "... ");
@@ -51,6 +53,7 @@ public class UserOrientedBridgingKit extends BridgingKit{
                     System.out.print("FAILED!\n");
                     throw new IOException("REGISTER FAILED for user " + username);
                 }
+                send("Registration successfully finished!\n", getPrimaryChannel());
                 System.out.print("DONE\n");
             }
 
@@ -77,6 +80,8 @@ public class UserOrientedBridgingKit extends BridgingKit{
                 //System.out.println("The passwords are the same!");
                 user.setUsername(username);
                 user.logIn();
+                userLoginKit.sendCommand("PUT " + username + "true\n", "OK");
+                send("Login successfully finished!\n", getPrimaryChannel());
                 System.out.print("DONE\n");
             }
         }
