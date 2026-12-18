@@ -31,7 +31,7 @@ public abstract class UserDataKit extends CommunicationKit{
         key = serverChannel.register(selector, SelectionKey.OP_READ);
     }
 
-    protected String sendCommand(String string, String expected_response) throws IOException{
+    protected String sendAndAwait(String string, String expected_response) throws IOException{
         send(string, serverChannel);
         //System.out.println("Sending command " + string);
         while (true) {
