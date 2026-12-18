@@ -7,61 +7,10 @@ import java.nio.channels.SocketChannel;
 import java.util.Iterator;
 import java.util.Set;
 
-public class UserPasswordKit extends CommunicationKit{
-    private SocketChannel serverChannel = null;
-    private Selector selector = null;
-    private SelectionKey key = null;
+public class UserPasswordKit extends UserDataKit{
 
-    public SocketChannel getServerChannel() {
-        return serverChannel;
-    }
-    public Selector getSelector() {
-        return selector;
-    }
-    public SelectionKey getKey() {
-        return key;
-    }
-    public UserPasswordKit(SocketChannel serverChannel) throws IOException{
-        this.serverChannel = serverChannel;
-        this.bufferPair = new ByteBufferPair();
-        this.selector = Selector.open();
-        register();
-    }
-
-    private void register() throws IOException{
-        key = serverChannel.register(selector, SelectionKey.OP_READ);
-    }
-
-    public String modifyString(String string) {
-        return string;
-    }
-
-    private String sendCommand(String string, String expected_response) throws IOException{
-        send(string, serverChannel);
-        //System.out.println("Sending command " + string);
-        while (true) {
-            try {
-                selector.select(5000);
-            } catch(IOException e) {
-                throw new Error("selector not working");
-            }
-            Set<SelectionKey> activeClientKeysSet = selector.selectedKeys();
-            Iterator<SelectionKey> activeKeysIt = activeClientKeysSet.iterator();
-            while (activeKeysIt.hasNext()) {
-                SelectionKey currentKey = activeKeysIt.next();
-                activeKeysIt.remove();
-                if (currentKey == key && currentKey.isReadable()) {
-                    String response = load(serverChannel);
-                    if (response == null) continue;
-                    //System.out.println("The response is: " + response);
-                    if (response.startsWith(expected_response)){
-                        return response;
-                    } else {
-                        return null;
-                    }
-                }
-            }
-        }
+    public UserPasswordKit(SocketChannel serverChannel) throws IOException {
+        super(serverChannel);
     }
 
     public void open() throws IOException{
@@ -83,4 +32,8 @@ public class UserPasswordKit extends CommunicationKit{
         String response = sendCommand(request, "OK");
         return response != null;
     }
+
+    @Override
+    String modifyString(String string) { return string;}
+
 }

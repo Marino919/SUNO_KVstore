@@ -7,7 +7,11 @@
 
 plugins {
     // Apply the java-library plugin for API and implementation separation.
-    `java-library`
+    application
+}
+
+application {
+    mainClass.set("suno_kvstore.Main")   // fully qualified name of your class with main()
 }
 
 repositories {
@@ -22,7 +26,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // This dependency is exported to consumers, that is to say found on their compile classpath.
-    api(libs.commons.math3)
+    implementation(libs.commons.math3)
 
     // This dependency is used internally, and not exposed to consumers on their own compile classpath.
     implementation(libs.guava)
