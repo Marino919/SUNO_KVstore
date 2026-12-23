@@ -80,7 +80,7 @@ public class UserOrientedBridgingKit extends BridgingKit{
                 //System.out.println("The passwords are the same!");
                 user.setUsername(username);
                 user.logIn();
-                userLoginKit.sendAndAwait("PUT " + username + "true\n", "OK");
+                userLoginKit.sendAndAwait("PUT " + username + " true\n", "OK");
                 send("Login successfully finished!\n", getPrimaryChannel());
                 System.out.print("DONE\n");
             }
